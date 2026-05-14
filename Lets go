@@ -1,0 +1,160 @@
+index.html
+game.js
+style.css
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Football Bros Clone</title>
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3/dist/phaser.js"></script>
+</head>
+<body>
+
+<script src="game.js"></script>
+
+</body>
+</html>
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+}
+const config = {
+    type: Phaser.AUTO,
+    width: 1200,
+    height: 700,
+    backgroundColor: '#2f7d32',
+
+    physics: {
+        default: 'arcade',
+        arcade: {
+            debug: false
+        }
+    },
+
+    scene: {
+        preload,
+        create,
+        update
+    }
+};
+
+const game = new Phaser.Game(config);
+
+let player;
+let cursors;
+let sprintKey;
+let diveKey;
+
+let isDiving = false;
+let diveTimer = 0;
+
+function preload() {
+
+}
+
+function create() {
+
+    // FIELD LINES
+    for (let i = 0; i < 1200; i += 100) {
+        this.add.rectangle(i, 350, 5, 700, 0xffffff);
+    }
+
+    // PLAYER
+    player = this.physics.add.sprite(200, 350, null);
+
+    player.setDisplaySize(40, 40);
+    player.setTint(0x0000ff);
+
+    player.body.setCollideWorldBounds(true);
+    player.body.setDrag(400, 400);
+
+    // CONTROLS
+    cursors = this.input.keyboard.createCursorKeys();
+
+    sprintKey = this.input.keyboard.addKey(
+        Phaser.Input.Keyboard.KeyCodes.SHIFT
+    );
+
+    diveKey = this.input.keyboard.addKey(
+        Phaser.Input.Keyboard.KeyCodes.SPACE
+    );
+}
+
+function update(time, delta) {
+
+    let speed = 300;
+
+    // SPRINT
+    if (sprintKey.isDown) {
+        speed = 500;
+    }
+
+    // NORMAL MOVEMENT
+    if (!isDiving) {
+
+        player.setVelocity(0);
+
+        if (cursors.left.isDown) {
+            player.setVelocityX(-speed);
+        }
+
+        if (cursors.right.isDown) {
+            player.setVelocityX(speed);
+        }
+
+        if (cursors.up.isDown) {
+            player.setVelocityY(-speed);
+        }
+
+        if (cursors.down.isDown) {
+            player.setVelocityY(speed);
+        }
+    }
+
+    // DIVE
+    if (
+        Phaser.Input.Keyboard.JustDown(diveKey)
+        && !isDiving
+    ) {
+
+        isDiving = true;
+
+        let divePower = 700;
+
+        player.setScale(1.5, 0.7);
+
+        // Dive Direction
+        if (cursors.right.isDown) {
+            player.setVelocityX(divePower);
+        }
+
+        else if (cursors.left.isDown) {
+            player.setVelocityX(-divePower);
+        }
+
+        else if (cursors.up.isDown) {
+            player.setVelocityY(-divePower);
+        }
+
+        else if (cursors.down.isDown) {
+            player.setVelocityY(divePower);
+        }
+
+        diveTimer = 300;
+    }
+
+    // DIVE TIMER
+    if (isDiving) {
+
+        diveTimer -= delta;
+
+        if (diveTimer <= 0) {
+
+            isDiving = false;
+
+            player.setScale(1);
+        }
+    }
+}
